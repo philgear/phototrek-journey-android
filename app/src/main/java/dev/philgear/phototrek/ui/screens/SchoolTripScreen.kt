@@ -23,6 +23,7 @@ import dev.philgear.phototrek.ui.theme.*
 @Composable
 fun SchoolTripScreen() {
     var headcount by remember { mutableStateOf(AnonymousHeadcount(expectedCount = 28, boardedCount = 28)) }
+    var citizenSciCount by remember { mutableStateOf(64) }
 
     val sampleStops = remember {
         listOf(
@@ -38,6 +39,16 @@ fun SchoolTripScreen() {
                     topic = "Optics & Planetary Astronomy",
                     subjectArea = "Physics / Space STEM",
                     intercomDiscussionPrompt = "Notice how the Willamette River submarine uses periscopes—our camera lenses use similar total internal reflection prisms!"
+                ),
+                citizenScienceProject = dev.philgear.phototrek.data.model.CitizenScienceProject(
+                    id = "zoo-wildlife",
+                    name = "Zooniverse: Snapshot USA Camera Traps",
+                    platform = "Zooniverse",
+                    taskDescription = "Classify native Pacific Northwest mammals in camera trap photos",
+                    completedCount = 64,
+                    targetCount = 100,
+                    microGrantPerUnit = 0.50,
+                    sponsorName = "Pacific NW STEM Foundation Micro-Grant"
                 )
             ),
             SchoolFieldTripWaypoint(
@@ -57,7 +68,7 @@ fun SchoolTripScreen() {
         )
     }
 
-    val tripPlan = remember(sampleStops) {
+    val basePlan = remember(sampleStops) {
         SchoolBusVrpOptimizer.planFieldTrip(
             schoolLat = 45.5152,
             schoolLng = -122.6784,
@@ -66,6 +77,10 @@ fun SchoolTripScreen() {
             studentCount = 28
         )
     }
+
+    val earnedGrantOffset = citizenSciCount * 0.50
+    val updatedBudget = basePlan.budget.copy(citizenScienceFundingOffset = earnedGrantOffset)
+    val tripPlan = basePlan.copy(budget = updatedBudget)
 
     Column(
         modifier = Modifier
@@ -115,6 +130,51 @@ fun SchoolTripScreen() {
 
         Spacer(modifier = Modifier.height(12.dp))
 
+        // Citizen Science Fundraiser & Research HUD (Zooniverse / SciStarter)
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(SurfaceDark, RoundedCornerShape(8.dp))
+                .border(1.dp, Color(0xFF10B981).copy(alpha = 0.4f), RoundedCornerShape(8.dp))
+                .padding(12.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column {
+                    Text("🔬 CITIZEN SCIENCE QUEST & FUNDRAISER", style = Typography.labelSmall, color = GreenSuccess)
+                    Text("Zooniverse: Snapshot USA Wildlife", style = Typography.titleMedium, color = TextPrimary)
+                }
+                Button(
+                    onClick = { citizenSciCount = (citizenSciCount + 5).coerceAtMost(100) },
+                    colors = ButtonDefaults.buttonColors(containerColor = GreenSuccess),
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+                    shape = RoundedCornerShape(6.dp)
+                ) {
+                    Text("+5 Quests", style = Typography.labelSmall, color = Color.Black)
+                }
+            }
+            Spacer(modifier = Modifier.height(6.dp))
+            LinearProgressIndicator(
+                progress = { (citizenSciCount / 100f).coerceIn(0f, 1f) },
+                modifier = Modifier.fillMaxWidth().height(6.dp),
+                color = GreenSuccess,
+                trackColor = SurfaceVariant
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text("${citizenSciCount}/100 Classifications", style = Typography.labelSmall, color = TextSecondary)
+                Text("+$${String.format("%.2f", earnedGrantOffset)} Micro-Grant Offset", style = Typography.labelSmall, color = GreenSuccess)
+            }
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
+
         // Schedule & Budget Card
         Row(
             modifier = Modifier
@@ -130,18 +190,18 @@ fun SchoolTripScreen() {
                     style = Typography.headlineMedium,
                     color = if (tripPlan.isBeforeDismissalBell) GreenSuccess else Color(0xFFEF4444)
                 )
-                Text("Dismissal Bell Buffer: ${tripPlan.marginMinutesBeforeBell}m", style = Typography.labelSmall, color = TextSecondary)
+                Text("Bell Buffer: ${tripPlan.marginMinutesBeforeBell}m", style = Typography.labelSmall, color = TextSecondary)
             }
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("EST. TRIP COST", style = Typography.labelSmall, color = TextSecondary)
-                Text("$${String.format("%.2f", tripPlan.budget.grandTotalCost)}", style = Typography.headlineMedium, color = AmberPrimary)
+                Text("NET TRIP COST", style = Typography.labelSmall, color = TextSecondary)
+                Text("$${String.format("%.2f", tripPlan.budget.netTotalCost)}", style = Typography.headlineMedium, color = AmberPrimary)
                 Text("$${String.format("%.2f", tripPlan.budget.costPerStudent)} / student", style = Typography.labelSmall, color = AmberGlow)
             }
         }
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        Text("TEACHABLE STOPS & INTERCOM PROMPTS", style = Typography.labelSmall, color = TextSecondary)
+        Text("TEACHABLE STOPS & CITIZEN SCIENCE LOCATIONS", style = Typography.labelSmall, color = TextSecondary)
         Spacer(modifier = Modifier.height(6.dp))
 
         LazyColumn(modifier = Modifier.fillMaxSize()) {
