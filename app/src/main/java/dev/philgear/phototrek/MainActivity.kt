@@ -46,7 +46,7 @@ class MainActivity : ComponentActivity() {
                         val currentRoute = navBackStackEntry?.destination?.route
 
                         NavigationBar {
-                            val items = listOf(Screen.Map, Screen.BucketList, Screen.RouteSolver, Screen.SolarAr)
+                            val items = listOf(Screen.Map, Screen.BucketList, Screen.RouteSolver, Screen.SchoolTrip, Screen.SolarAr)
                             items.forEach { screen ->
                                 NavigationBarItem(
                                     icon = {
@@ -54,6 +54,7 @@ class MainActivity : ComponentActivity() {
                                             Screen.Map -> Icon(Icons.Filled.Map, contentDescription = screen.title)
                                             Screen.BucketList -> Icon(Icons.Filled.Checklist, contentDescription = screen.title)
                                             Screen.RouteSolver -> Icon(Icons.Filled.Timeline, contentDescription = screen.title)
+                                            Screen.SchoolTrip -> Icon(Icons.Filled.DirectionsBus, contentDescription = screen.title)
                                             Screen.SolarAr -> Icon(Icons.Filled.WbSunny, contentDescription = screen.title)
                                             else -> Icon(Icons.Filled.Info, contentDescription = screen.title)
                                         }
@@ -102,6 +103,9 @@ class MainActivity : ComponentActivity() {
                         }
                         composable(Screen.RouteSolver.route) {
                             RouteSolverScreen(waypoints = waypoints)
+                        }
+                        composable(Screen.SchoolTrip.route) {
+                            SchoolTripScreen()
                         }
                         composable(Screen.SolarAr.route) {
                             SolarArScreen(compassManager = compassManager)
