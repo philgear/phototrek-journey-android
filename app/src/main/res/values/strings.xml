@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PhotoTrek Journey</string>
+    <string name="title_map">Map Atlas</string>
+    <string name="title_bucket_list">Bucket List</string>
+    <string name="title_vrp_solver">VRP Itinerary</string>
+    <string name="title_solar_ar">Solar AR HUD</string>
+    <string name="title_dossier">Field Dossier</string>
+</resources>
